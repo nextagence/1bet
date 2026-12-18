@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test payment</title><link rel="stylesheet" href="/style.css"></head>
+<body><main style="max-width:420px">
+<div class="panel" style="text-align:center">
+  <h2>Test payment (no real money)</h2>
+  <p id="info" class="mute"></p>
+  <button class="btn big" id="pay">Simulate payment</button>
+  <p id="msg"></p>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('info').textContent = `Order ${q.get('order')} — $${q.get('usd')} → ${Number(q.get('coins')).toLocaleString()} coins`;
+document.getElementById('pay').onclick = async () => {
+  const r = await fetch('/api/mock/pay', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('token') }, body: JSON.stringify({ orderId: q.get('order') }) });
+  const j = await r.json();
+  document.getElementById('msg').textContent = r.ok ? 'OK ✔' : (j.error || 'error');
+  if (r.ok) setTimeout(() => (location.href = '/?paid=1'), 600);
+};
+</script></main></body></html>
